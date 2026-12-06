@@ -1,8 +1,8 @@
 // PenguinRookeryDB.java
-// D. Singletary
-// 3/28/23
+//Tameika Ellis Reid(Tamieka)
+// 12/06/2026
 // Class for Penguin Rookery DB operations
-// Module 13 assignment author: Tamieka Reid
+
 
 package edu.fscj.cop2800c.penguin;
 
