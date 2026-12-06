@@ -2,18 +2,20 @@
 // D. Singletary
 // 3/28/23
 // Class for Penguin Rookery DB operations
+// Module 13 assignment author: Tamieka Reid
 
 package edu.fscj.cop2800c.penguin;
 
 import java.sql.*;
 import java.util.ArrayList;
+import java.util.Locale;
 
 public class PalmerPenguinsDB
 {     
     public static void createDB(ArrayList<Penguin> penguins) {
         final String DB_NAME = "PalmerPenguins";
         final String CLASS_NAME = "com.microsoft.sqlserver.jdbc.SQLServerDriver";
-        final String CONN_URL = "jdbc:sqlserver://localhost:1433;integratedSecurity=true;";
+        final String CONN_URL = "jdbc:sqlserver://localhost:1433;databaseName=master;integratedSecurity=true;";
         final String SQL_DROP_TABLE = "DROP TABLE Penguin";
     
         try {
@@ -26,16 +28,22 @@ public class PalmerPenguinsDB
                     stmt.executeUpdate("CREATE DATABASE " + DB_NAME);
                     System.out.println("DB created");
                 } catch (SQLException e) {
-                    System.out.println("could not create DB, already exists");
+                    System.err.println("Could not create " + DB_NAME + ": " + e.getMessage());
+                    return;
                 }
     
                 // Switch context to the new DB
                 stmt.executeUpdate("USE " + DB_NAME);
     
                 // Create table
-                // *** add your code here
-                
-                
+                String createTable = "CREATE TABLE Penguin " +
+                        "(SAMPLENUM smallint PRIMARY KEY NOT NULL," +
+                        "CULMENLEN float NOT NULL," +
+                        "CULMENDEPTH float NOT NULL," +
+                        "BODYMASS smallint NOT NULL," +
+                        "SEX char(1) NOT NULL," +
+                        "SPECIES varchar(20) NOT NULL," +
+                        "FLIPPERLEN float NOT NULL)";
                 stmt.executeUpdate(createTable);
                 System.out.println("Table created");
     
@@ -52,7 +60,7 @@ public class PalmerPenguinsDB
                         String sex = penguin.getSex();
                         pstmt.setString(5, (sex != null && !sex.isEmpty()) ? sex.substring(0, 1) : "?");
     
-                        pstmt.setString(6, penguin.getSpecies().toString());
+                        pstmt.setString(6, penguin.getSpecies().toString().toUpperCase(Locale.ROOT));
                         pstmt.setDouble(7, penguin.getFlipperLength());
     
                         pstmt.addBatch();
@@ -62,9 +70,18 @@ public class PalmerPenguinsDB
                 }
     
                 // Query and print results using try-with-resources
-                try (ResultSet rs = stmt.executeQuery("SELECT * FROM Penguin")) {
-                    // *** add your code here
-
+                try (ResultSet rs = stmt.executeQuery("SELECT * FROM Penguin ORDER BY SAMPLENUM")) {
+                    System.out.println("Reading from DB");
+                    while (rs.next()) {
+                        System.out.println(
+                                rs.getInt("SAMPLENUM") + "," +
+                                rs.getDouble("CULMENLEN") + "," +
+                                rs.getDouble("CULMENDEPTH") + "," +
+                                rs.getInt("BODYMASS") + "," +
+                                rs.getString("SEX") + "," +
+                                rs.getString("SPECIES") + "," +
+                                rs.getDouble("FLIPPERLEN"));
+                    }
                 }
     
                 // Drop the table
@@ -72,6 +89,7 @@ public class PalmerPenguinsDB
                 System.out.println("Penguin table dropped");
     
                 try {
+                    stmt.executeUpdate("USE master");
                     stmt.executeUpdate("DROP DATABASE " + DB_NAME + ";");
                     System.out.println("DB dropped");
                 } catch (SQLException e) {
